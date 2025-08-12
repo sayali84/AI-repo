@@ -258,7 +258,8 @@ async def get_llm_leaderboard():
     """Get latest LLM leaderboard data"""
     try:
         # Check if data exists in database and is recent (within 1 day)
-        leaderboard = await db.llm_leaderboard.find().to_list(length=None)
+        leaderboard_cursor = db.llm_leaderboard.find({}, {"_id": 0})  # Exclude _id field
+        leaderboard = await leaderboard_cursor.to_list(length=None)
         
         if not leaderboard or should_refresh_data(leaderboard[0].get('last_updated')):
             # Scrape fresh data
