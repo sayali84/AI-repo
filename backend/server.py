@@ -232,7 +232,8 @@ async def get_ai_companies():
     """Get top 5 AI invoicing solution companies in India"""
     try:
         # Check if data exists in database and is recent (within 1 day)
-        companies = await db.ai_companies.find().to_list(length=None)
+        companies_cursor = db.ai_companies.find({}, {"_id": 0})  # Exclude _id field
+        companies = await companies_cursor.to_list(length=None)
         
         if not companies or should_refresh_data(companies[0].get('last_updated')):
             # Scrape fresh data
